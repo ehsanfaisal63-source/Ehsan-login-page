@@ -1,6 +1,6 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, initializeAuth, browserLocalPersistence } from "firebase/auth";
-import { getDatabase } from "firebase/database";
+import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
+import { getAuth, Auth } from "firebase/auth";
+import { getDatabase, Database } from "firebase/database";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB_EM7ZBO_xkl6w0s54UOZmk9Cqv0bgqEg",
@@ -12,12 +12,9 @@ const firebaseConfig = {
   measurementId: "G-0G9HQBRTVV"
 };
 
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-
-const auth = initializeAuth(app, {
-  persistence: browserLocalPersistence,
-});
-
-const db = getDatabase(app);
+// Initialize Firebase
+const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+const auth: Auth = getAuth(app);
+const db: Database = getDatabase(app);
 
 export { app, auth, db };
