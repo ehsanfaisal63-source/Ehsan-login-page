@@ -1,8 +1,7 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import { getAuth, initializeAuth, browserLocalPersistence } from "firebase/auth";
 import { getDatabase } from "firebase/database";
 
-// IMPORTANT: Replace with your own Firebase project configuration
 const firebaseConfig = {
   apiKey: "AIzaSyB_EM7ZBO_xkl6w0s54UOZmk9Cqv0bgqEg",
   authDomain: "ehsan-website.firebaseapp.com",
@@ -13,9 +12,12 @@ const firebaseConfig = {
   measurementId: "G-0G9HQBRTVV"
 };
 
-// Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const auth = getAuth(app);
+
+const auth = initializeAuth(app, {
+  persistence: browserLocalPersistence,
+});
+
 const db = getDatabase(app);
 
 export { app, auth, db };
