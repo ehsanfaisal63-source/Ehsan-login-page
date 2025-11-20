@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { User, Mail, Lock, Loader2 } from 'lucide-react';
-import { createUserWithEmailAndPassword, updateProfile, AuthError, signInWithPopup, GoogleAuthProvider, sendEmailVerification } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile, AuthError, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 
 import { auth } from '@/lib/firebase';
@@ -73,7 +73,6 @@ export function SignUpForm() {
         const user = userCredential.user;
         
         await updateProfile(user, { displayName: values.name });
-        await sendEmailVerification(user);
 
         const dbResponse = await saveUserToDb({
           userId: user.uid,
@@ -82,8 +81,7 @@ export function SignUpForm() {
         });
 
         if (dbResponse.success) {
-          setFormMessage({ type: 'success', text: 'Account created! Please check your email to verify your account before logging in.' });
-          form.reset();
+          router.push('/dashboard');
         } else {
           setFormMessage({ type: 'error', text: dbResponse.message });
         }

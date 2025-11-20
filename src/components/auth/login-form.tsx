@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, Lock, Loader2 } from 'lucide-react';
-import { signInWithEmailAndPassword, AuthError, signInWithPopup, GoogleAuthProvider, sendEmailVerification, signOut } from 'firebase/auth';
+import { signInWithEmailAndPassword, AuthError, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 
 import { auth } from '@/lib/firebase';
@@ -26,7 +26,6 @@ import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 export function LoginForm() {
   const [isPending, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [showResend, setShowResend] = useState(false);
   const router = useRouter();
 
   const form = useForm<LoginSchema>({
@@ -62,18 +61,9 @@ export function LoginForm() {
 
   const onSubmit = (values: LoginSchema) => {
     setErrorMessage(null);
-    setShowResend(false);
     startTransition(async () => {
       try {
-        const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-
-        if (!userCredential.user.emailVerified) {
-          setShowResend(true);
-          setErrorMessage("Please verify your email address to log in.");
-          // Don't sign out immediately, so we can resend verification
-          return;
-        }
-
+        await signInWithEmailAndPassword(auth, values.email, values.password);
         router.push('/dashboard');
       } catch (error) {
         const authError = error as AuthError;
@@ -93,24 +83,6 @@ export function LoginForm() {
       }
     });
   };
-  
-  const handleResendVerification = () => {
-    startTransition(async () => {
-      const user = auth.currentUser;
-      if (user) {
-        try {
-          await sendEmailVerification(user);
-          setErrorMessage("A new verification email has been sent.");
-          setShowResend(false);
-          await signOut(auth); // Sign out after sending so they have to log in again
-        } catch (error) {
-           setErrorMessage("Failed to send verification email. Please try again later.");
-        }
-      } else {
-        setErrorMessage("Could not find user to send verification email. Please try logging in again.");
-      }
-    });
-  }
 
   return (
     <AuthCard
@@ -128,9 +100,6 @@ export function LoginForm() {
               <AlertTitle>Login Failed</AlertTitle>
               <AlertDescription>
                 {errorMessage}
-                {showResend && (
-                   <Button variant="link" className="p-0 h-auto ml-1 text-white" onClick={handleResendVerification}>Resend verification email</Button>
-                )}
               </AlertDescription>
             </Alert>
           )}
