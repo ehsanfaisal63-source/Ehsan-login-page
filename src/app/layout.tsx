@@ -8,6 +8,10 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 export const metadata: Metadata = {
   title: 'Ehsan study website',
   description: 'A study website by Ehsan',
+  metadataBase: new URL('https://ehsan.42web.io'),
+  alternates: {
+    canonical: '/ESW/',
+  },
 };
 
 export default function RootLayout({
