@@ -4,7 +4,8 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, Lock, Loader2 } from 'lucide-react';
-import { signInWithEmailAndPassword, AuthError, signInWithPopup, GoogleAuthProvider, sendEmailVerification } from 'firebase/auth';
+import { signInWithEmailAndPassword, AuthError, signInWithPopup, GoogleAuthProvider, sendEmailVerification, signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 import { auth } from '@/lib/firebase';
 import { loginSchema, type LoginSchema } from '@/lib/schemas';
@@ -26,6 +27,7 @@ export function LoginForm() {
   const [isPending, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showResend, setShowResend] = useState(false);
+  const router = useRouter();
 
   const form = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
@@ -46,7 +48,7 @@ export function LoginForm() {
           name: user.displayName || 'Anonymous',
           email: user.email || '',
         });
-        window.location.href = 'https://ehsan.42web.io/ESW/';
+        router.push('/dashboard');
       } catch (error) {
         const authError = error as AuthError;
         if (authError.code === 'auth/popup-closed-by-user' || authError.code === 'auth/cancelled-popup-request') {
@@ -68,11 +70,11 @@ export function LoginForm() {
         if (!userCredential.user.emailVerified) {
           setShowResend(true);
           setErrorMessage("Please verify your email address to log in.");
-          await auth.signOut();
+          // Don't sign out immediately, so we can resend verification
           return;
         }
 
-        window.location.href = 'https://ehsan.42web.io/ESW/';
+        router.push('/dashboard');
       } catch (error) {
         const authError = error as AuthError;
         switch (authError.code) {
@@ -94,11 +96,13 @@ export function LoginForm() {
   
   const handleResendVerification = () => {
     startTransition(async () => {
-      if (auth.currentUser) {
+      const user = auth.currentUser;
+      if (user) {
         try {
-          await sendEmailVerification(auth.currentUser);
+          await sendEmailVerification(user);
           setErrorMessage("A new verification email has been sent.");
           setShowResend(false);
+          await signOut(auth); // Sign out after sending so they have to log in again
         } catch (error) {
            setErrorMessage("Failed to send verification email. Please try again later.");
         }

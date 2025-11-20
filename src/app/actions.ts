@@ -1,6 +1,6 @@
 "use server";
 
-import { ref, set } from "firebase/database";
+import { doc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
 type ActionResponse = {
@@ -20,14 +20,13 @@ export async function saveUserToDb(userData: {
   }
 
   try {
-    await set(ref(db, "users/" + userId), {
+    await setDoc(doc(db, "users", userId), {
       name: name,
       email: email,
       uid: userId,
     });
     return { success: true, message: "User data saved." };
   } catch (error) {
-    // In a real app, you might want a more sophisticated error reporting system
     const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
     console.error("Error saving user to database:", errorMessage);
     return { success: false, message: "Failed to save user data." };
