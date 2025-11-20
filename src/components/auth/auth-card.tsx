@@ -19,6 +19,7 @@ type AuthCardProps = {
   footerText: string;
   footerLink: string;
   footerLinkText: string;
+  onGoogleSignIn: () => void;
 };
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -55,36 +56,37 @@ export function AuthCard({
   footerText,
   footerLink,
   footerLinkText,
+  onGoogleSignIn,
 }: AuthCardProps) {
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-sm bg-background/80 backdrop-blur-sm border-white/20 text-white">
       <CardHeader className="text-center">
         <CardTitle className="font-headline text-2xl">{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardDescription className="text-gray-200">{description}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         {children}
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
+            <span className="w-full border-t border-white/20" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-card px-2 text-muted-foreground">
+            <span className="bg-background/80 px-2 text-gray-300">
               Or continue with
             </span>
           </div>
         </div>
         <div>
-          <Button variant="outline" className="w-full" onClick={() => alert('Google Sign-in not implemented yet.')}>
+          <Button variant="outline" className="w-full bg-transparent border-white/20 hover:bg-white/10 text-white" onClick={onGoogleSignIn}>
             <GoogleIcon className="mr-2 h-4 w-4" />
             Google
           </Button>
         </div>
       </CardContent>
       <CardFooter>
-        <div className="text-sm text-muted-foreground w-full text-center">
+        <div className="text-sm text-gray-300 w-full text-center">
           {footerText}{' '}
-          <Link href={footerLink} className="text-primary hover:underline">
+          <Link href={footerLink} className="text-white hover:underline">
             {footerLinkText}
           </Link>
         </div>

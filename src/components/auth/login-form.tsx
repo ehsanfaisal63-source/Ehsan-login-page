@@ -4,10 +4,11 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, Lock, Loader2 } from 'lucide-react';
-import { signInWithEmailAndPassword, AuthError } from 'firebase/auth';
+import { signInWithEmailAndPassword, AuthError, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 import { auth } from '@/lib/firebase';
 import { loginSchema, type LoginSchema } from '@/lib/schemas';
+import { saveUserToDb } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -32,6 +33,25 @@ export function LoginForm() {
       password: '',
     },
   });
+
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    startTransition(async () => {
+      try {
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        await saveUserToDb({
+          userId: user.uid,
+          name: user.displayName || 'Anonymous',
+          email: user.email || '',
+        });
+        window.location.href = 'https://ehsan.42web.io/ESW/';
+      } catch (error) {
+        console.error('Google Sign-In Error:', error);
+        setErrorMessage('Failed to sign in with Google. Please try again.');
+      }
+    });
+  };
 
   const onSubmit = (values: LoginSchema) => {
     setErrorMessage(null);
@@ -65,6 +85,7 @@ export function LoginForm() {
       footerText="Don't have an account?"
       footerLink="/signup"
       footerLinkText="Sign Up"
+      onGoogleSignIn={handleGoogleSignIn}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -82,8 +103,8 @@ export function LoginForm() {
                 <FormLabel>Email</FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="name@example.com" {...field} className="pl-10" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-300" />
+                    <Input placeholder="name@example.com" {...field} className="pl-10 bg-transparent border-white/20 placeholder:text-gray-300" />
                   </div>
                 </FormControl>
                 <FormMessage />
@@ -98,8 +119,8 @@ export function LoginForm() {
                 <FormLabel>Password</FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input type="password" placeholder="••••••••" {...field} className="pl-10" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-300" />
+                    <Input type="password" placeholder="••••••••" {...field} className="pl-10 bg-transparent border-white/20 placeholder:text-gray-300" />
                   </div>
                 </FormControl>
                 <FormMessage />
