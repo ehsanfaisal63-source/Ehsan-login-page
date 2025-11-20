@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { User, Mail, Lock, Loader2 } from 'lucide-react';
-import { createUserWithEmailAndPassword, updateProfile, AuthError, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile, AuthError, signInWithPopup, GoogleAuthProvider, sendEmailVerification } from 'firebase/auth';
 
 import { auth } from '@/lib/firebase';
 import { signUpSchema, type SignUpSchema } from '@/lib/schemas';
@@ -55,7 +55,6 @@ export function SignUpForm() {
       } catch (error) {
         const authError = error as AuthError;
         if (authError.code === 'auth/popup-closed-by-user' || authError.code === 'auth/cancelled-popup-request') {
-          // User closed the popup, do nothing or show a subtle message
           return;
         }
         console.error('Google Sign-In Error:', error);
@@ -72,6 +71,7 @@ export function SignUpForm() {
         const user = userCredential.user;
         
         await updateProfile(user, { displayName: values.name });
+        await sendEmailVerification(user);
 
         const dbResponse = await saveUserToDb({
           userId: user.uid,
@@ -80,7 +80,7 @@ export function SignUpForm() {
         });
 
         if (dbResponse.success) {
-          setFormMessage({ type: 'success', text: 'Account created successfully! You can now log in.' });
+          setFormMessage({ type: 'success', text: 'Account created! Please check your email to verify your account before logging in.' });
           form.reset();
         } else {
           setFormMessage({ type: 'error', text: dbResponse.message });

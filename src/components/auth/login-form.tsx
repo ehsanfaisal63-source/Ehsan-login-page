@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, Lock, Loader2 } from 'lucide-react';
-import { signInWithEmailAndPassword, AuthError, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { signInWithEmailAndPassword, AuthError, signInWithPopup, GoogleAuthProvider, sendEmailVerification } from 'firebase/auth';
 
 import { auth } from '@/lib/firebase';
 import { loginSchema, type LoginSchema } from '@/lib/schemas';
@@ -25,6 +25,7 @@ import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 export function LoginForm() {
   const [isPending, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showResend, setShowResend] = useState(false);
 
   const form = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
@@ -49,7 +50,6 @@ export function LoginForm() {
       } catch (error) {
         const authError = error as AuthError;
         if (authError.code === 'auth/popup-closed-by-user' || authError.code === 'auth/cancelled-popup-request') {
-          // User closed the popup, do nothing or show a subtle message
           return;
         }
         console.error('Google Sign-In Error:', error);
@@ -60,9 +60,18 @@ export function LoginForm() {
 
   const onSubmit = (values: LoginSchema) => {
     setErrorMessage(null);
+    setShowResend(false);
     startTransition(async () => {
       try {
-        await signInWithEmailAndPassword(auth, values.email, values.password);
+        const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+
+        if (!userCredential.user.emailVerified) {
+          setShowResend(true);
+          setErrorMessage("Please verify your email address to log in.");
+          await auth.signOut();
+          return;
+        }
+
         window.location.href = 'https://ehsan.42web.io/ESW/';
       } catch (error) {
         const authError = error as AuthError;
@@ -82,6 +91,22 @@ export function LoginForm() {
       }
     });
   };
+  
+  const handleResendVerification = () => {
+    startTransition(async () => {
+      if (auth.currentUser) {
+        try {
+          await sendEmailVerification(auth.currentUser);
+          setErrorMessage("A new verification email has been sent.");
+          setShowResend(false);
+        } catch (error) {
+           setErrorMessage("Failed to send verification email. Please try again later.");
+        }
+      } else {
+        setErrorMessage("Could not find user to send verification email. Please try logging in again.");
+      }
+    });
+  }
 
   return (
     <AuthCard
@@ -97,7 +122,12 @@ export function LoginForm() {
           {errorMessage && (
             <Alert variant="destructive">
               <AlertTitle>Login Failed</AlertTitle>
-              <AlertDescription>{errorMessage}</AlertDescription>
+              <AlertDescription>
+                {errorMessage}
+                {showResend && (
+                   <Button variant="link" className="p-0 h-auto ml-1 text-white" onClick={handleResendVerification}>Resend verification email</Button>
+                )}
+              </AlertDescription>
             </Alert>
           )}
           <FormField
