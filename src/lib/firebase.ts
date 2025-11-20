@@ -4,13 +4,13 @@ import { getDatabase } from "firebase/database";
 
 // IMPORTANT: Replace with your own Firebase project configuration
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT_ID.firebaseio.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyB_EM7ZBO_xkl6w0s54UOZmk9Cqv0bgqEg",
+  authDomain: "ehsan-website.firebaseapp.com",
+  projectId: "ehsan-website",
+  storageBucket: "ehsan-website.firebasestorage.app",
+  messagingSenderId: "1081384329293",
+  appId: "1:1081384329293:web:403e9921586e05f4e8bc04",
+  measurementId: "G-0G9HQBRTVV"
 };
 
 // Initialize Firebase
