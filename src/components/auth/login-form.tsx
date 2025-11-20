@@ -108,8 +108,8 @@ export function LoginForm() {
                 <FormLabel>Email</FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-300" />
-                    <Input placeholder="name@example.com" {...field} className="pl-10 bg-transparent border-white/20 placeholder:text-gray-300" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input placeholder="name@example.com" {...field} className="pl-10" />
                   </div>
                 </FormControl>
                 <FormMessage />
@@ -124,15 +124,15 @@ export function LoginForm() {
                 <FormLabel>Password</FormLabel>
                 <FormControl>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-300" />
-                    <Input type="password" placeholder="••••••••" {...field} className="pl-10 bg-transparent border-white/20 placeholder:text-gray-300" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input type="password" placeholder="••••••••" {...field} className="pl-10" />
                   </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" disabled={isPending}>
+          <Button type="submit" className="w-full" disabled={isPending}>
             {isPending ? <Loader2 className="animate-spin" /> : 'Log In'}
           </Button>
         </form>
