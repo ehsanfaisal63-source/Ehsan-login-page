@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { User, Mail, Lock, Loader2 } from 'lucide-react';
 import { createUserWithEmailAndPassword, updateProfile, AuthError, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
-import { useRouter } from 'next/navigation';
 
 import { auth } from '@/lib/firebase';
 import { signUpSchema, type SignUpSchema } from '@/lib/schemas';
@@ -26,7 +25,6 @@ import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 export function SignUpForm() {
   const [isPending, startTransition] = useTransition();
   const [formMessage, setFormMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
-  const router = useRouter();
 
   const form = useForm<SignUpSchema>({
     resolver: zodResolver(signUpSchema),
@@ -50,7 +48,7 @@ export function SignUpForm() {
         });
 
         if (dbResponse.success) {
-           router.push('/dashboard');
+           window.location.href = 'https://ehsan.42web.io/ESW/';
         } else {
            setFormMessage({ type: 'error', text: dbResponse.message });
         }
@@ -81,7 +79,7 @@ export function SignUpForm() {
         });
 
         if (dbResponse.success) {
-          router.push('/dashboard');
+          window.location.href = 'https://ehsan.42web.io/ESW/';
         } else {
           setFormMessage({ type: 'error', text: dbResponse.message });
         }

@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, Lock, Loader2 } from 'lucide-react';
 import { signInWithEmailAndPassword, AuthError, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
-import { useRouter } from 'next/navigation';
 
 import { auth } from '@/lib/firebase';
 import { loginSchema, type LoginSchema } from '@/lib/schemas';
@@ -26,7 +25,6 @@ import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 export function LoginForm() {
   const [isPending, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const router = useRouter();
 
   const form = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
@@ -47,7 +45,7 @@ export function LoginForm() {
           name: user.displayName || 'Anonymous',
           email: user.email || '',
         });
-        router.push('/dashboard');
+        window.location.href = 'https://ehsan.42web.io/ESW/';
       } catch (error) {
         const authError = error as AuthError;
         if (authError.code === 'auth/popup-closed-by-user' || authError.code === 'auth/cancelled-popup-request') {
@@ -64,7 +62,7 @@ export function LoginForm() {
     startTransition(async () => {
       try {
         await signInWithEmailAndPassword(auth, values.email, values.password);
-        router.push('/dashboard');
+        window.location.href = 'https://ehsan.42web.io/ESW/';
       } catch (error) {
         const authError = error as AuthError;
         switch (authError.code) {
