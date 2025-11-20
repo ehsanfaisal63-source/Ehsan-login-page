@@ -47,6 +47,11 @@ export function LoginForm() {
         });
         window.location.href = 'https://ehsan.42web.io/ESW/';
       } catch (error) {
+        const authError = error as AuthError;
+        if (authError.code === 'auth/popup-closed-by-user' || authError.code === 'auth/cancelled-popup-request') {
+          // User closed the popup, do nothing or show a subtle message
+          return;
+        }
         console.error('Google Sign-In Error:', error);
         setErrorMessage('Failed to sign in with Google. Please try again.');
       }
